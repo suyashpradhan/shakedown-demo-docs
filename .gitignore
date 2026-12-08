@@ -1,0 +1,4 @@
+site/
+.shakedown/
+node_modules/
+.env

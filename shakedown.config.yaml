@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://unpkg.com/@shakedownhq/shakedown@0/config.schema.json
+# Shakedown's config for these docs. The tasks in shakedown/tasks are
+# committed and run on every pull request by .github/workflows/docs-check.yml.
+models:
+  - provider: openrouter
+    id: anthropic/claude-haiku-5.5
+repeats: 2
+tasksDir: shakedown/tasks
+budget:
+  maxUsdPerRun: 0.25
+  maxUsdTotal: 1
