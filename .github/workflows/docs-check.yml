@@ -33,10 +33,10 @@ jobs:
           python3 -m http.server 4000 --bind 0.0.0.0 --directory site > "$RUNNER_TEMP/http.log" 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://localhost:4000/ > /dev/null && break; sleep 0.5; done
 
-      - uses: suyashpradhan/shakedown/action@v0
+      - uses: suyashpradhan/shakedown/action@feat/phase-10
         with:
           url: http://localhost:4000/
-          repeats: "1"
+          repeats: "2"
           budget: "0.3"
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
