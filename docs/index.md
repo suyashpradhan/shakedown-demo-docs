@@ -7,7 +7,7 @@ A small React component library: a `Button`, a `Badge`, and a theme. It exists t
 The package is served from this docs site, not npm. Install it next to React:
 
 ```bash
-npm install react react-dom {{SITE_URL}}/shakedown-demo-ui-1.0.0.tgz
+npm install react react-dom {{SITE_URL}}/shakedown-demo-ui-1.1.0.tgz
 ```
 
 It's an ES module: use `"type": "module"` in your `package.json`, or `.mjs` files.
