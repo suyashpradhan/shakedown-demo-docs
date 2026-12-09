@@ -32,7 +32,7 @@ const html = renderToStaticMarkup(createElement(Button, { size: "sm" }, "OK"));
 
 ## Disabled buttons
 
-A disabled button keeps its variant's color at half opacity, and never calls `onClick`:
+A disabled button keeps its variant's color at half opacity, and never calls `onClick`. Screen readers still announce it, as "dimmed" or "unavailable":
 
 ```js
 createElement(Button, { variant: "danger", disabled: true }, "Delete");
