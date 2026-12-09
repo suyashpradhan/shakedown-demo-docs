@@ -1,0 +1,44 @@
+# Shakedown's container image on a Linux engine (Shakedown's ADR 0076): built
+# from Shakedown's repository, then run through the runner's Docker socket
+# against this commit's docs, with no Node step. Started by hand.
+name: Container check
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Shakedown branch, tag or commit to build the image from
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build Shakedown's image
+        env:
+          REF: ${{ inputs.ref }}
+        run: docker build --file container/Dockerfile --tag shakedown "https://github.com/suyashpradhan/shakedown.git#$REF"
+
+      - name: Build and serve the docs
+        run: |
+          node scripts/build.mjs
+          python3 -m http.server 4000 --bind 0.0.0.0 --directory site > "$RUNNER_TEMP/http.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://localhost:4000/ > /dev/null && break; sleep 0.5; done
+
+      # --network host: on Linux, Shakedown's own read of localhost docs needs
+      # the host's network. The agents reach them through the proxy either way.
+      - name: Check the docs from the container
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          docker run --rm --network host \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/work" \
+            -e OPENROUTER_API_KEY \
+            shakedown check http://localhost:4000/ --tasks-dir --repeats 1 --budget 0.3 --no-fix

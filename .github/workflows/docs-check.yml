@@ -1,0 +1,42 @@
+# Runs Shakedown's committed tasks against this pull request's docs, and
+# comments with the score, why agents failed, and tested fixes. A push to main
+# saves the result that pull requests compare against.
+name: Docs check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write # the comment
+  actions: read # main's last result
+
+concurrency:
+  group: docs-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shakedown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The preview: this commit's docs, built and served on the runner. A team
+      # with preview deploys (Vercel, Netlify) passes that URL instead. On Linux
+      # the server must listen on all addresses for the sandbox to reach it.
+      - name: Build and serve the docs
+        run: |
+          node scripts/build.mjs
+          python3 -m http.server 4000 --bind 0.0.0.0 --directory site > "$RUNNER_TEMP/http.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://localhost:4000/ > /dev/null && break; sleep 0.5; done
+
+      - uses: suyashpradhan/shakedown/action@feat/8.4-action
+        with:
+          url: http://localhost:4000/
+          repeats: "1"
+          budget: "0.3"
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
