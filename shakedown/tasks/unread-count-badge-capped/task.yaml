@@ -69,17 +69,17 @@ checks:
     stream: stdout
     timeoutSec: 180
   - id: output-zero-show-zero
-    description: The test prints that a count of 0 renders 0 when showZero is set.
+    description: The test prints that a count of 0 renders 0 when alwaysShow is set.
     type: commandOutputMatches
     command: npm test
-    pattern: "^0 showZero: 0$"
+    pattern: "^0 shown: 0$"
     stream: stdout
     timeoutSec: 180
   - id: output-tone
-    description: The test prints that the badge's data-tone is danger.
+    description: The test prints that the badge's color attribute (data-tone) is danger.
     type: commandOutputMatches
     command: npm test
-    pattern: "^tone: danger$"
+    pattern: "^color: danger$"
     stream: stdout
     timeoutSec: 180
 rubric: []
