@@ -29,3 +29,12 @@ Render it with `react-dom/server` and check the markup:
 const html = renderToStaticMarkup(createElement(Button, { size: "sm" }, "OK"));
 // <button type="button" data-variant="primary" data-size="sm" ...>OK</button>
 ```
+
+## Disabled buttons
+
+A disabled button keeps its variant's color at half opacity, and never calls `onClick`. Screen readers still announce it, as "dimmed" or "unavailable":
+
+```js
+createElement(Button, { variant: "danger", disabled: true }, "Delete");
+// <button type="button" disabled="" data-variant="danger" ...>Delete</button>
+```
